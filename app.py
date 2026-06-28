@@ -1,50 +1,86 @@
 import streamlit as st
 import pandas as pd
-import matplotlib.pyplot as plt
 from sklearn.linear_model import LinearRegression
 
-st.title("🏠 House Price Prediction")
+# Store prediction history
+if "history" not in st.session_state:
+    st.session_state.history = []
 
+# Title
+st.title("🏠 House Price Prediction System")
+
+# Load dataset
 df = pd.read_csv("house_data.csv")
 
+# Display dataset
 st.subheader("Dataset")
 st.dataframe(df)
 
-X = df[["Area"]]
+# Prepare data
+X = df[["Area", "Bedrooms", "Bathrooms"]]
 y = df["Price"]
 
+# Train model
 model = LinearRegression()
 model.fit(X, y)
 
+# User inputs
+st.subheader("Enter House Details")
+
 area = st.number_input(
-    "Enter House Area (sq.ft)",
-    min_value=100
+    "Area (sq.ft)",
+    min_value=100,
+    step=100
 )
 
+bedrooms = st.number_input(
+    "Bedrooms",
+    min_value=1,
+    step=1
+)
+
+bathrooms = st.number_input(
+    "Bathrooms",
+    min_value=1,
+    step=1
+)
+
+# Prediction button
 if st.button("Predict Price"):
 
     prediction = model.predict(
-        [[area]]
+        [[area, bedrooms, bathrooms]]
     )
+
+    predicted_price = prediction[0]
 
     st.success(
-        f"Predicted Price: ₹{prediction[0]:.2f} Lakhs"
+        f"Predicted House Price: ₹{predicted_price:.2f} Lakhs"
     )
 
-fig, ax = plt.subplots()
+    # Save prediction history
+    st.session_state.history.append(
+        [
+            area,
+            bedrooms,
+            bathrooms,
+            round(predicted_price, 2)
+        ]
+    )
 
-ax.scatter(
-    df["Area"],
-    df["Price"]
-)
+# Display prediction history
+if st.session_state.history:
 
-ax.plot(
-    df["Area"],
-    model.predict(X)
-)
+    st.subheader("Prediction History")
 
-ax.set_xlabel("Area")
-ax.set_ylabel("Price")
+    history_df = pd.DataFrame(
+        st.session_state.history,
+        columns=[
+            "Area (sq.ft)",
+            "Bedrooms",
+            "Bathrooms",
+            "Predicted Price (Lakhs)"
+        ]
+    )
 
-st.subheader("Area vs Price")
-st.pyplot(fig)
+    st.dataframe(history_df)

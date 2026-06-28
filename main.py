@@ -3,16 +3,20 @@ from sklearn.linear_model import LinearRegression
 
 df = pd.read_csv("house_data.csv")
 
-X = df[["Area"]]
+X = df[["Area", "Bedrooms", "Bathrooms"]]
 y = df["Price"]
 
 model = LinearRegression()
 model.fit(X, y)
 
-area = float(input("Enter House Area: "))
+area = float(input("Enter Area: "))
+bedrooms = int(input("Enter Bedrooms: "))
+bathrooms = int(input("Enter Bathrooms: "))
 
 prediction = model.predict(
-    pd.DataFrame([[area]], columns=["Area"])
+    [[area, bedrooms, bathrooms]]
 )
 
-print(f"Predicted Price: ₹{prediction[0]:.2f} Lakhs")
+print(
+    f"Predicted Price: ₹{prediction[0]:.2f} Lakhs"
+)
